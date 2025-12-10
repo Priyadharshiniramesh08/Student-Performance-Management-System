@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Student Info</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        background: #eaf6ff;
+        padding: 30px;
+      }
+      h2,
+      h3 {
+        text-align: center;
+      }
+      .info-box {
+        background: white;
+        padding: 20px;
+        margin: auto;
+        width: 60%;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      th,
+      td {
+        padding: 10px;
+        border: 1px solid #ccc;
+        text-align: center;
+      }
+      th {
+        background-color: #4caf50;
+        color: white;
+      }
+      .logout-btn {
+        display: block;
+        margin: 20px auto;
+        padding: 10px 20px;
+        background: #e74c3c;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Your Student Information</h2>
+    <div class="info-box" id="basicInfo"></div>
+    <div class="info-box" id="courseInfo"></div>
+    <div class="info-box" id="enrollmentInfo"></div>
+    <div class="info-box" id="performanceInfo"></div>
+    <div class="info-box" id="gradeInfo"></div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+
+    <script>
+      const studentId = localStorage.getItem("loggedInStudent");
+      const students = JSON.parse(localStorage.getItem("students") || "[]");
+      const courses = JSON.parse(localStorage.getItem("courses") || "[]");
+      const enrollments = JSON.parse(
+        localStorage.getItem("enrollments") || "[]"
+      );
+      const performance = JSON.parse(
+        localStorage.getItem("performance") || "[]"
+      );
+      const grades = JSON.parse(localStorage.getItem("grades") || "[]");
+
+      const student = students.find((s) => s.studentId === studentId);
+
+      document.getElementById("basicInfo").innerHTML = student
+        ? `
+      <h3>Student Details</h3>
+      <p><strong>Register No:</strong> ${student.studentId}</p>
+      <p><strong>Age:</strong> ${student.age}</p>
+      <p><strong>Department:</strong> ${student.department}</p>
+    `
+        : `<p>Student not found.</p>`;
+
+      const enrolled = enrollments.filter((e) => e.studentId === studentId);
+      document.getElementById("courseInfo").innerHTML = `
+      <h3>Courses</h3>
+      <table><tr><th>Course ID</th><th>Course Name</th><th>Credits</th><th>Professor</th></tr>
+      ${
+        enrolled
+          .map((e) => {
+            const c = courses.find((x) => x.courseId === e.courseId);
+            return c
+              ? `<tr><td>${c.courseId}</td><td>${c.courseName}</td><td>${c.courseCredits}</td><td>${c.professor}</td></tr>`
+              : "";
+          })
+          .join("") || '<tr><td colspan="4">No courses found.</td></tr>'
+      }</table>`;
+
+      document.getElementById("enrollmentInfo").innerHTML = `
+      <h3>Enrollments</h3>
+      <table><tr><th>Enrollment ID</th><th>Course ID</th><th>Enrollment Date</th></tr>
+      ${
+        enrolled
+          .map(
+            (e) =>
+              `<tr><td>${e.enrollmentId}</td><td>${e.courseId}</td><td>${e.enrollDate}</td></tr>`
+          )
+          .join("") || '<tr><td colspan="3">No enrollments found.</td></tr>'
+      }</table>`;
+
+      const perfData = performance.filter((p) => p.studentId === studentId);
+      document.getElementById("performanceInfo").innerHTML = `
+      <h3>Performance</h3>
+      <table><tr><th>Course</th><th>Attendance</th><th>Assignment</th><th>Overall</th></tr>
+      ${
+        perfData
+          .map((p) => {
+            const aColor = p.attendance < 75 ? "red" : "black";
+            const asColor = p.assignment < 50 ? "red" : "black";
+            return `<tr>
+          <td>${p.courseId}</td>
+          <td style="color:${aColor}">${p.attendance}%</td>
+          <td style="color:${asColor}">${p.assignment}</td>
+          <td>${p.overall}</td></tr>`;
+          })
+          .join("") || '<tr><td colspan="4">No performance data.</td></tr>'
+      }</table>`;
+
+      const gradeData = grades.filter((g) => g.studentId === studentId);
+      document.getElementById("gradeInfo").innerHTML = `
+      <h3>Grades</h3>
+      <table><tr><th>Grade ID</th><th>Course</th><th>Grade</th><th>Exam Date</th></tr>
+      ${
+        gradeData
+          .map(
+            (g) =>
+              `<tr><td>${g.gradeId}</td><td>${g.courseId}</td><td>${g.grade}</td><td>${g.examDate}</td></tr>`
+          )
+          .join("") || '<tr><td colspan="4">No grades found.</td></tr>'
+      }</table>`;
+
+      function logout() {
+        localStorage.removeItem("loggedInStudent");
+        location.href = "index.html";
+      }
+    </script>
+  </body>
+</html>

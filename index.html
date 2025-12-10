@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | Student Performance System</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #ffffff);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    h1 {
+      font-size: 36px;
+      color: #2c3e50;
+      margin-bottom: 40px;
+    }
+    .role-buttons {
+      display: flex;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+    .role-buttons button {
+      font-size: 20px;
+      font-weight: bold;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background-color: #00796b;
+      color: white;
+      transition: background-color 0.3s ease;
+    }
+    .role-buttons button:hover {
+      background-color: #004d40;
+    }
+    .login-box {
+      display: none;
+      background-color: white;
+      padding: 30px;
+      width: 320px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .login-box input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .login-box button {
+      padding: 10px 20px;
+      background-color: #004379;
+      border: none;
+      color: white;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .link {
+      margin-top: 10px;
+      color: #007bff;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <h1>Login</h1>
+
+  <div class="role-buttons">
+    <button onclick="showLogin('student')">Student</button>
+    <button onclick="showLogin('staff')">Staff</button>
+  </div>
+
+  <div class="login-box" id="loginBox">
+    <h3 id="loginTitle">Login</h3>
+    <input type="text" id="regNo" placeholder="Register Number" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button onclick="login()">Login</button>
+    <div class="link" onclick="changePassword()">Change Password</div>
+    <div class="link" onclick="forgotPassword()">Forgot Password?</div>
+  </div>
+
+  <script>
+    let userType = '';
+    let passwords = JSON.parse(localStorage.getItem('passwords') || '{}');
+
+    function showLogin(type) {
+      userType = type;
+      document.getElementById('loginBox').style.display = 'block';
+      document.getElementById('loginTitle').innerText = type === 'student' ? 'Student Login' : 'Staff Login';
+    }
+
+    function login() {
+      const reg = regNo.value.trim().toUpperCase();
+      const pass = password.value.trim().toUpperCase();
+
+      if (userType === 'student') {
+        if (!/^B10[1-9]$|^B1[1-4][0-9]$|^B150$/.test(reg)) {
+          alert("Invalid Student ID (B101–B150)");
+          return;
+        }
+        const expected = passwords[reg] || `BA${reg.slice(1)}`;
+        if (pass !== expected) {
+          alert("Invalid password for student.");
+          return;
+        }
+        localStorage.setItem("loggedInStudent", reg);
+        location.href = "student-info.html";
+      } else if (userType === 'staff') {
+        if (!/^A10[1-9]$|^A1[1-1][0-9]$|^A120$/.test(reg)) {
+          alert("Invalid Staff ID (A101–A120)");
+          return;
+        }
+        const expected = passwords[reg] || `AB${reg.slice(1)}`;
+        if (pass !== expected) {
+          alert("Invalid password for staff.");
+          return;
+        }
+        localStorage.setItem("loggedInStaff", reg);
+        location.href = "dashboard.html";
+      }
+    }
+
+    function changePassword() {
+      const id = prompt("Enter your ID:");
+      if (!id) return;
+      const newPass = prompt("Enter new password:");
+      if (!newPass) return;
+      passwords[id.toUpperCase()] = newPass.toUpperCase();
+      localStorage.setItem("passwords", JSON.stringify(passwords));
+      alert("Password updated successfully.");
+    }
+
+    function forgotPassword() {
+      alert("Please contact your system admin to reset your password.");
+    }
+  </script>
+</body>
+</html

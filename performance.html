@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Performance</title>
+  </head>
+  <body>
+    <h2>Performance Table</h2>
+    <form onsubmit="savePerformance(event)">
+      <input type="text" id="studentId" placeholder="Student ID" required />
+      <input type="text" id="courseId" placeholder="Course ID" required />
+      <input
+        type="number"
+        id="attendance"
+        placeholder="Attendance %"
+        required
+      />
+      <input
+        type="number"
+        id="assignment"
+        placeholder="Assignment Score"
+        required
+      />
+      <input
+        type="text"
+        id="overall"
+        placeholder="Overall Performance"
+        required
+      />
+      <button type="submit">Save</button>
+    </form>
+    <table border="1" id="performanceTable"></table>
+
+    <script>
+      const staffId = localStorage.getItem("loggedInStaff");
+      let performance = JSON.parse(localStorage.getItem("performance") || "[]");
+      let students = JSON.parse(localStorage.getItem("students") || "[]");
+      let courses = JSON.parse(localStorage.getItem("courses") || "[]");
+
+      function renderPerformance() {
+        const table = document.getElementById("performanceTable");
+        table.innerHTML = `<tr><th>Student</th><th>Course</th><th>Attendance</th><th>Assignment</th><th>Overall</th><th>Actions</th></tr>`;
+        performance
+          .filter((p) => p.addedBy === staffId)
+          .forEach((p, i) => {
+            const attColor = p.attendance < 75 ? "red" : "black";
+            const assColor = p.assignment < 50 ? "red" : "black";
+            table.innerHTML += `<tr>
+          <td>${p.studentId}</td><td>${p.courseId}</td>
+          <td style="color:${attColor}">${p.attendance}</td>
+          <td style="color:${assColor}">${p.assignment}</td>
+          <td>${p.overall}</td>
+          <td><button onclick="editPerformance(${i})">Edit</button><button onclick="deletePerformance(${i})">Delete</button></td>
+        </tr>`;
+          });
+      }
+
+      function savePerformance(e) {
+        e.preventDefault();
+        const sid = studentId.value.trim();
+        const cid = courseId.value.trim();
+        const valid =
+          students.some((s) => s.studentId === sid && s.addedBy === staffId) &&
+          courses.some((c) => c.courseId === cid && c.addedBy === staffId);
+        if (!valid) return alert("Invalid student or course");
+        const obj = {
+          studentId: sid,
+          courseId: cid,
+          attendance: +attendance.value,
+          assignment: +assignment.value,
+          overall: overall.value.trim(),
+          addedBy: staffId,
+        };
+        const i = performance.findIndex(
+          (p) =>
+            p.studentId === obj.studentId &&
+            p.courseId === obj.courseId &&
+            p.addedBy === staffId
+        );
+        if (i >= 0) performance[i] = obj;
+        else performance.push(obj);
+        localStorage.setItem("performance", JSON.stringify(performance));
+        renderPerformance();
+        e.target.reset();
+      }
+
+      function editPerformance(i) {
+        const p = performance.filter((x) => x.addedBy === staffId)[i];
+        studentId.value = p.studentId;
+        courseId.value = p.courseId;
+        attendance.value = p.attendance;
+        assignment.value = p.assignment;
+        overall.value = p.overall;
+      }
+
+      function deletePerformance(i) {
+        const filtered = performance.filter((x) => x.addedBy === staffId);
+        const index = performance.indexOf(filtered[i]);
+        if (confirm("Delete?")) {
+          performance.splice(index, 1);
+          localStorage.setItem("performance", JSON.stringify(performance));
+          renderPerformance();
+        }
+      }
+
+      renderPerformance();
+    </script>
+  </body>
+</html>

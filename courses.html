@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Courses</title>
+  </head>
+  <body>
+    <h2>Courses Table</h2>
+    <form onsubmit="saveCourse(event)">
+      <input type="text" id="courseId" placeholder="Course ID" required />
+      <input type="text" id="courseName" placeholder="Course Name" required />
+      <input type="number" id="courseCredits" placeholder="Credits" required />
+      <input type="text" id="professor" placeholder="Professor" required />
+      <button type="submit">Save</button>
+    </form>
+    <table border="1" id="coursesTable"></table>
+
+    <script>
+      const staffId = localStorage.getItem("loggedInStaff");
+      let courses = JSON.parse(localStorage.getItem("courses") || "[]");
+
+      function renderCourses() {
+        const table = document.getElementById("coursesTable");
+        table.innerHTML = `<tr><th>ID</th><th>Name</th><th>Credits</th><th>Professor</th><th>Actions</th></tr>`;
+        courses
+          .filter((c) => c.addedBy === staffId)
+          .forEach((c, i) => {
+            table.innerHTML += `<tr>
+          <td>${c.courseId}</td><td>${c.courseName}</td><td>${c.courseCredits}</td><td>${c.professor}</td>
+          <td><button onclick="editCourse(${i})">Edit</button><button onclick="deleteCourse(${i})">Delete</button></td>
+        </tr>`;
+          });
+      }
+
+      function saveCourse(e) {
+        e.preventDefault();
+        const c = {
+          courseId: courseId.value.trim(),
+          courseName: courseName.value.trim(),
+          courseCredits: +courseCredits.value,
+          professor: professor.value.trim(),
+          addedBy: staffId,
+        };
+        const i = courses.findIndex(
+          (x) => x.courseId === c.courseId && x.addedBy === staffId
+        );
+        if (i >= 0) courses[i] = c;
+        else courses.push(c);
+        localStorage.setItem("courses", JSON.stringify(courses));
+        renderCourses();
+        e.target.reset();
+      }
+
+      function editCourse(i) {
+        const c = courses.filter((x) => x.addedBy === staffId)[i];
+        courseId.value = c.courseId;
+        courseName.value = c.courseName;
+        courseCredits.value = c.courseCredits;
+        professor.value = c.professor;
+      }
+
+      function deleteCourse(i) {
+        const filtered = courses.filter((x) => x.addedBy === staffId);
+        const index = courses.indexOf(filtered[i]);
+        if (confirm("Delete?")) {
+          courses.splice(index, 1);
+          localStorage.setItem("courses", JSON.stringify(courses));
+          renderCourses();
+        }
+      }
+
+      renderCourses();
+    </script>
+  </body>
+</html>

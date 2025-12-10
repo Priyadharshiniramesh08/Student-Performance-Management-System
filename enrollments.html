@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Enrollments</title>
+  </head>
+  <body>
+    <h2>Enrollments Table</h2>
+    <form onsubmit="saveEnrollment(event)">
+      <input
+        type="text"
+        id="enrollmentId"
+        placeholder="Enrollment ID"
+        required
+      />
+      <input type="text" id="studentId" placeholder="Student ID" required />
+      <input type="text" id="courseId" placeholder="Course ID" required />
+      <input type="date" id="enrollDate" required />
+      <button type="submit">Save</button>
+    </form>
+    <table border="1" id="enrollmentsTable"></table>
+
+    <script>
+      const staffId = localStorage.getItem("loggedInStaff");
+      let enrollments = JSON.parse(localStorage.getItem("enrollments") || "[]");
+      let students = JSON.parse(localStorage.getItem("students") || "[]");
+      let courses = JSON.parse(localStorage.getItem("courses") || "[]");
+
+      function renderEnrollments() {
+        const table = document.getElementById("enrollmentsTable");
+        table.innerHTML = `<tr><th>ID</th><th>Student</th><th>Course</th><th>Date</th><th>Actions</th></tr>`;
+        enrollments
+          .filter((e) => e.addedBy === staffId)
+          .forEach((e, i) => {
+            table.innerHTML += `<tr>
+          <td>${e.enrollmentId}</td><td>${e.studentId}</td><td>${e.courseId}</td><td>${e.enrollDate}</td>
+          <td><button onclick="editEnrollment(${i})">Edit</button><button onclick="deleteEnrollment(${i})">Delete</button></td>
+        </tr>`;
+          });
+      }
+
+      function saveEnrollment(e) {
+        e.preventDefault();
+        const sid = studentId.value.trim();
+        const cid = courseId.value.trim();
+        const valid =
+          students.some((s) => s.studentId === sid && s.addedBy === staffId) &&
+          courses.some((c) => c.courseId === cid && c.addedBy === staffId);
+        if (!valid) return alert("Invalid student/course");
+        const obj = {
+          enrollmentId: enrollmentId.value.trim(),
+          studentId: sid,
+          courseId: cid,
+          enrollDate: enrollDate.value,
+          addedBy: staffId,
+        };
+        const i = enrollments.findIndex(
+          (x) => x.enrollmentId === obj.enrollmentId && x.addedBy === staffId
+        );
+        if (i >= 0) enrollments[i] = obj;
+        else enrollments.push(obj);
+        localStorage.setItem("enrollments", JSON.stringify(enrollments));
+        renderEnrollments();
+        e.target.reset();
+      }
+
+      function editEnrollment(i) {
+        const e = enrollments.filter((x) => x.addedBy === staffId)[i];
+        enrollmentId.value = e.enrollmentId;
+        studentId.value = e.studentId;
+        courseId.value = e.courseId;
+        enrollDate.value = e.enrollDate;
+      }
+
+      function deleteEnrollment(i) {
+        const list = enrollments.filter((x) => x.addedBy === staffId);
+        const index = enrollments.indexOf(list[i]);
+        if (confirm("Delete?")) {
+          enrollments.splice(index, 1);
+          localStorage.setItem("enrollments", JSON.stringify(enrollments));
+          renderEnrollments();
+        }
+      }
+
+      renderEnrollments();
+    </script>
+  </body>
+</html>

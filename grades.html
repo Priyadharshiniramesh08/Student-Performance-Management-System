@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Grades Table</title>
+  </head>
+  <body>
+    <h2>Grades Table</h2>
+    <form onsubmit="saveGrade(event)">
+      <input type="text" id="gradeId" placeholder="Grade ID" required />
+      <input type="text" id="studentId" placeholder="Student ID" required />
+      <input type="text" id="courseId" placeholder="Course ID" required />
+      <input type="text" id="grade" placeholder="Grade" required />
+      <input type="date" id="examDate" required />
+      <button type="submit">Save</button>
+    </form>
+    <table border="1" id="gradesTable"></table>
+
+    <script>
+      const staffId = localStorage.getItem("loggedInStaff");
+      let grades = JSON.parse(localStorage.getItem("grades") || "[]");
+      let enrollments = JSON.parse(localStorage.getItem("enrollments") || "[]");
+
+      function renderGrades() {
+        const table = document.getElementById("gradesTable");
+        table.innerHTML = `<tr><th>ID</th><th>Student</th><th>Course</th><th>Grade</th><th>Exam Date</th><th>Actions</th></tr>`;
+        grades
+          .filter((g) => g.addedBy === staffId)
+          .forEach((g, i) => {
+            table.innerHTML += `<tr>
+          <td>${g.gradeId}</td><td>${g.studentId}</td><td>${g.courseId}</td>
+          <td>${g.grade}</td><td>${g.examDate}</td>
+          <td><button onclick="editGrade(${i})">Edit</button><button onclick="deleteGrade(${i})">Delete</button></td>
+        </tr>`;
+          });
+      }
+
+      function saveGrade(e) {
+        e.preventDefault();
+        const sid = studentId.value.trim();
+        const cid = courseId.value.trim();
+        const date = examDate.value;
+        const valid = enrollments.some(
+          (en) =>
+            en.studentId === sid &&
+            en.courseId === cid &&
+            new Date(en.enrollDate) <= new Date(date) &&
+            en.addedBy === staffId
+        );
+        if (!valid)
+          return alert(
+            "Invalid exam date or missing enrollment for this student/course."
+          );
+        const obj = {
+          gradeId: gradeId.value.trim(),
+          studentId: sid,
+          courseId: cid,
+          grade: grade.value.trim(),
+          examDate: date,
+          addedBy: staffId,
+        };
+        const i = grades.findIndex(
+          (g) => g.gradeId === obj.gradeId && g.addedBy === staffId
+        );
+        if (i >= 0) grades[i] = obj;
+        else grades.push(obj);
+        localStorage.setItem("grades", JSON.stringify(grades));
+        renderGrades();
+        e.target.reset();
+      }
+
+      function editGrade(i) {
+        const g = grades.filter((x) => x.addedBy === staffId)[i];
+        gradeId.value = g.gradeId;
+        studentId.value = g.studentId;
+        courseId.value = g.courseId;
+        grade.value = g.grade;
+        examDate.value = g.examDate;
+      }
+
+      function deleteGrade(i) {
+        const filtered = grades.filter((x) => x.addedBy === staffId);
+        const index = grades.indexOf(filtered[i]);
+        if (confirm("Delete this grade?")) {
+          grades.splice(index, 1);
+          localStorage.setItem("grades", JSON.stringify(grades));
+          renderGrades();
+        }
+      }
+
+      renderGrades();
+    </script>
+  </body>
+</html>

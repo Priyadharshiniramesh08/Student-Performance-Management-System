@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Students</title>
+  </head>
+  <body>
+    <h2>Students Table</h2>
+    <form onsubmit="saveStudent(event)">
+      <input
+        type="text"
+        id="studentId"
+        placeholder="Student ID (B101â€“B150)"
+        required
+      />
+      <input type="number" id="age" placeholder="Age" required />
+      <input type="text" id="department" placeholder="Department" required />
+      <button type="submit">Save</button>
+    </form>
+    <table border="1" id="studentsTable"></table>
+
+    <script>
+      const staffId = localStorage.getItem("loggedInStaff");
+      let students = JSON.parse(localStorage.getItem("students") || "[]");
+
+      function renderStudents() {
+        const table = document.getElementById("studentsTable");
+        table.innerHTML = `<tr><th>ID</th><th>Age</th><th>Department</th><th>Actions</th></tr>`;
+        students
+          .filter((s) => s.addedBy === staffId)
+          .forEach((s, i) => {
+            table.innerHTML += `<tr>
+          <td>${s.studentId}</td><td>${s.age}</td><td>${s.department}</td>
+          <td><button onclick="editStudent(${i})">Edit</button><button onclick="deleteStudent(${i})">Delete</button></td>
+        </tr>`;
+          });
+      }
+
+      function saveStudent(e) {
+        e.preventDefault();
+        const sid = studentId.value.trim().toUpperCase();
+        const student = {
+          studentId: sid,
+          age: +age.value,
+          department: department.value.trim(),
+          addedBy: staffId,
+        };
+        const i = students.findIndex((s) => s.studentId === sid);
+        if (i >= 0) students[i] = student;
+        else students.push(student);
+        localStorage.setItem("students", JSON.stringify(students));
+        renderStudents();
+        e.target.reset();
+      }
+
+      function editStudent(i) {
+        const s = students[i];
+        if (s.addedBy !== staffId) return;
+        studentId.value = s.studentId;
+        age.value = s.age;
+        department.value = s.department;
+      }
+
+      function deleteStudent(i) {
+        if (students[i].addedBy !== staffId) return;
+        if (confirm("Delete this student?")) {
+          students.splice(i, 1);
+          localStorage.setItem("students", JSON.stringify(students));
+          renderStudents();
+        }
+      }
+
+      renderStudents();
+    </script>
+  </body>
+</html>
